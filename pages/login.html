@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HangQuest – Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #13131f;
+      --surface2: #1c1c2e;
+      --border: rgba(255,200,80,0.15);
+      --gold: #f5c842;
+      --gold2: #e8a020;
+      --red: #e84040;
+      --green: #40c080;
+      --text: #e8e0d0;
+      --muted: #9090a0;
+      --rope: #c8a060;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Crimson Pro', serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Animated stars background */
+    .stars {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background: 
+        radial-gradient(ellipse at 20% 50%, rgba(245,200,66,0.03) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 20%, rgba(100,50,200,0.04) 0%, transparent 50%);
+    }
+
+    .stars::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image: 
+        radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,0.6) 0%, transparent 100%),
+        radial-gradient(1px 1px at 30% 60%, rgba(255,255,255,0.4) 0%, transparent 100%),
+        radial-gradient(1px 1px at 50% 10%, rgba(255,255,255,0.7) 0%, transparent 100%),
+        radial-gradient(1px 1px at 70% 80%, rgba(255,255,255,0.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 90% 40%, rgba(255,255,255,0.6) 0%, transparent 100%),
+        radial-gradient(2px 2px at 15% 75%, rgba(245,200,66,0.8) 0%, transparent 100%),
+        radial-gradient(1px 1px at 85% 15%, rgba(255,255,255,0.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 45% 45%, rgba(255,255,255,0.4) 0%, transparent 100%),
+        radial-gradient(2px 2px at 60% 90%, rgba(245,200,66,0.6) 0%, transparent 100%),
+        radial-gradient(1px 1px at 25% 35%, rgba(255,255,255,0.5) 0%, transparent 100%);
+      animation: twinkle 4s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      from { opacity: 0.6; }
+      to { opacity: 1; }
+    }
+
+    /* Gallows illustration */
+    .gallows-bg {
+      position: fixed;
+      right: -20px;
+      top: 50%;
+      transform: translateY(-50%);
+      opacity: 0.06;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .gallows-bg svg { width: 380px; height: 500px; }
+
+    /* Layout */
+    .page {
+      position: relative; z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    /* Title */
+    .game-title {
+      text-align: center;
+      margin-bottom: 2.5rem;
+      animation: fadeDown 0.8s ease both;
+    }
+
+    .game-title h1 {
+      font-family: 'Cinzel Decorative', cursive;
+      font-size: clamp(2.2rem, 6vw, 4rem);
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold2) 50%, #fff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: 0.05em;
+      text-shadow: none;
+      filter: drop-shadow(0 0 30px rgba(245,200,66,0.3));
+    }
+
+    .game-title .subtitle {
+      font-family: 'Crimson Pro', serif;
+      font-style: italic;
+      font-size: 1.1rem;
+      color: var(--muted);
+      margin-top: 0.4rem;
+      letter-spacing: 0.15em;
+    }
+
+    /* Decorative rope */
+    .rope-line {
+      width: 2px;
+      height: 40px;
+      background: linear-gradient(to bottom, var(--rope), transparent);
+      margin: 0 auto 1.5rem;
+      opacity: 0.5;
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 440px;
+      padding: 2.5rem 2.5rem;
+      box-shadow: 
+        0 25px 80px rgba(0,0,0,0.6),
+        0 0 0 1px rgba(245,200,66,0.05),
+        inset 0 1px 0 rgba(245,200,66,0.1);
+      animation: fadeUp 0.8s ease 0.2s both;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      opacity: 0.6;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      background: var(--surface2);
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 2rem;
+      gap: 4px;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 0.6rem 1rem;
+      background: transparent;
+      border: none;
+      border-radius: 7px;
+      color: var(--muted);
+      font-family: 'Cinzel Decorative', cursive;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      letter-spacing: 0.05em;
+    }
+
+    .tab.active {
+      background: var(--gold);
+      color: #0a0a0f;
+      font-weight: 700;
+      box-shadow: 0 2px 12px rgba(245,200,66,0.4);
+    }
+
+    /* Forms */
+    .form { display: none; }
+    .form.active { display: block; animation: fadeIn 0.3s ease; }
+
+    .field {
+      margin-bottom: 1.2rem;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--gold);
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .field input {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.8rem 1rem;
+      color: var(--text);
+      font-family: 'Crimson Pro', serif;
+      font-size: 1.05rem;
+      transition: all 0.3s;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(245,200,66,0.1);
+    }
+
+    .field input::placeholder { color: var(--muted); }
+
+    /* Buttons */
+    .btn-primary {
+      width: 100%;
+      padding: 0.9rem;
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold2) 100%);
+      border: none;
+      border-radius: 8px;
+      color: #0a0a0f;
+      font-family: 'Cinzel Decorative', cursive;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-top: 0.5rem;
+      box-shadow: 0 4px 20px rgba(245,200,66,0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(245,200,66,0.5);
+    }
+
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-primary:disabled {
+      opacity: 0.6; cursor: not-allowed; transform: none;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin: 1.5rem 0;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .divider::before, .divider::after {
+      content: ''; flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .btn-guest {
+      width: 100%;
+      padding: 0.8rem;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--muted);
+      font-family: 'Crimson Pro', serif;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+    }
+
+    .btn-guest:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(245,200,66,0.05);
+    }
+
+    /* Alert */
+    .alert {
+      padding: 0.8rem 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      font-size: 0.95rem;
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .alert.error {
+      background: rgba(232,64,64,0.15);
+      border: 1px solid rgba(232,64,64,0.3);
+      color: #ff8080;
+      display: block;
+    }
+
+    .alert.success {
+      background: rgba(64,192,128,0.15);
+      border: 1px solid rgba(64,192,128,0.3);
+      color: #80ffb0;
+      display: block;
+    }
+
+    /* Guest name modal */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.8);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-overlay.show { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      max-width: 360px;
+      width: 90%;
+      animation: popIn 0.3s ease;
+      text-align: center;
+    }
+
+    .modal h3 {
+      font-family: 'Cinzel Decorative', cursive;
+      color: var(--gold);
+      margin-bottom: 0.5rem;
+      font-size: 1.1rem;
+    }
+
+    .modal p {
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+      font-size: 0.95rem;
+    }
+
+    .modal input {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.8rem 1rem;
+      color: var(--text);
+      font-family: 'Crimson Pro', serif;
+      font-size: 1.05rem;
+      outline: none;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    .modal input:focus { border-color: var(--gold); }
+
+    .modal-btns { display: flex; gap: 0.8rem; }
+
+    .btn-cancel {
+      flex: 1;
+      padding: 0.7rem;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: 'Crimson Pro', serif;
+      font-size: 1rem;
+      transition: all 0.3s;
+    }
+
+    .btn-cancel:hover { border-color: var(--red); color: var(--red); }
+
+    /* Animations */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* Password strength */
+    .strength-bar {
+      height: 3px;
+      border-radius: 2px;
+      background: var(--surface2);
+      margin-top: 6px;
+      overflow: hidden;
+    }
+
+    .strength-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: all 0.3s;
+      width: 0%;
+    }
+
+    .loader {
+      display: inline-block;
+      width: 16px; height: 16px;
+      border: 2px solid rgba(10,10,15,0.3);
+      border-top-color: #0a0a0f;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .skull-icon { font-size: 2rem; margin-bottom: 0.5rem; display: block; }
+  </style>
+</head>
+<body>
+
+<div class="stars"></div>
+
+<!-- Background gallows -->
+<div class="gallows-bg">
+  <svg viewBox="0 0 300 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <line x1="50" y1="380" x2="250" y2="380" stroke="#c8a060" stroke-width="8"/>
+    <line x1="100" y1="380" x2="100" y2="20" stroke="#c8a060" stroke-width="8"/>
+    <line x1="100" y1="20" x2="200" y2="20" stroke="#c8a060" stroke-width="8"/>
+    <line x1="200" y1="20" x2="200" y2="60" stroke="#c8a060" stroke-width="4"/>
+    <circle cx="200" cy="85" r="25" stroke="#c8a060" stroke-width="4"/>
+    <line x1="200" y1="110" x2="200" y2="200" stroke="#c8a060" stroke-width="4"/>
+    <line x1="200" y1="140" x2="160" y2="170" stroke="#c8a060" stroke-width="4"/>
+    <line x1="200" y1="140" x2="240" y2="170" stroke="#c8a060" stroke-width="4"/>
+    <line x1="200" y1="200" x2="170" y2="260" stroke="#c8a060" stroke-width="4"/>
+    <line x1="200" y1="200" x2="230" y2="260" stroke="#c8a060" stroke-width="4"/>
+  </svg>
+</div>
+
+<div class="page">
+  <div class="game-title">
+    <div class="rope-line"></div>
+    <h1>HangQuest</h1>
+    <p class="subtitle">⚔ The Word Survival Game ⚔</p>
+  </div>
+
+  <div class="card">
+    <div id="alert" class="alert"></div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('login')">Sign In</button>
+      <button class="tab" onclick="switchTab('register')">Register</button>
+    </div>
+
+    <!-- Login Form -->
+    <div id="loginForm" class="form active">
+      <div class="field">
+        <label>📧 Email</label>
+        <input type="email" id="loginEmail" placeholder="your@email.com" autocomplete="email"/>
+      </div>
+      <div class="field">
+        <label>🔒 Password</label>
+        <input type="password" id="loginPassword" placeholder="Your password" autocomplete="current-password"/>
+      </div>
+      <button class="btn-primary" id="loginBtn" onclick="handleLogin()">
+        ENTER THE DUNGEON
+      </button>
+
+      <div class="divider">or continue as</div>
+
+      <button class="btn-guest" onclick="showGuestModal()">
+        👤 Play as Guest
+      </button>
+    </div>
+
+    <!-- Register Form -->
+    <div id="registerForm" class="form">
+      <div class="field">
+        <label>⚔ Username</label>
+        <input type="text" id="regUsername" placeholder="Choose your name" maxlength="20"/>
+      </div>
+      <div class="field">
+        <label>📧 Email</label>
+        <input type="email" id="regEmail" placeholder="your@email.com"/>
+      </div>
+      <div class="field">
+        <label>🔒 Password</label>
+        <input type="password" id="regPassword" placeholder="Min 6 characters" oninput="checkStrength(this.value)"/>
+        <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+      </div>
+      <button class="btn-primary" id="registerBtn" onclick="handleRegister()">
+        CREATE ACCOUNT
+      </button>
+
+      <div class="divider">or</div>
+
+      <button class="btn-guest" onclick="showGuestModal()">
+        👤 Play as Guest
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Guest Name Modal -->
+<div class="modal-overlay" id="guestModal">
+  <div class="modal">
+    <span class="skull-icon">💀</span>
+    <h3>Guest Mode</h3>
+    <p>Enter a display name to track your score on the leaderboard</p>
+    <input type="text" id="guestName" placeholder="Enter your name..." maxlength="20"/>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="hideGuestModal()">Cancel</button>
+      <button class="btn-primary" style="flex:1" onclick="playAsGuest()">Play!</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API = 'http://localhost:5000/api';
+
+  function switchTab(tab) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.form').forEach(f => f.classList.remove('active'));
+    document.getElementById(tab + 'Form').classList.add('active');
+    event.target.classList.add('active');
+    clearAlert();
+  }
+
+  function showAlert(msg, type='error') {
+    const el = document.getElementById('alert');
+    el.textContent = msg;
+    el.className = 'alert ' + type;
+  }
+
+  function clearAlert() {
+    const el = document.getElementById('alert');
+    el.className = 'alert';
+  }
+
+  function setLoading(btnId, loading) {
+    const btn = document.getElementById(btnId);
+    if (loading) {
+      btn.innerHTML = '<span class="loader"></span> Please wait...';
+      btn.disabled = true;
+    } else {
+      btn.disabled = false;
+    }
+  }
+
+  function checkStrength(val) {
+    const fill = document.getElementById('strengthFill');
+    let strength = 0;
+    if (val.length >= 6) strength++;
+    if (val.length >= 10) strength++;
+    if (/[A-Z]/.test(val)) strength++;
+    if (/[0-9]/.test(val)) strength++;
+    if (/[^A-Za-z0-9]/.test(val)) strength++;
+    const pct = (strength / 5) * 100;
+    const colors = ['#e84040','#e88040','#e8c040','#80c040','#40c080'];
+    fill.style.width = pct + '%';
+    fill.style.background = colors[strength - 1] || '#e84040';
+  }
+
+  async function handleLogin() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+
+    if (!email || !password) return showAlert('Please fill in all fields');
+
+    setLoading('loginBtn', true);
+    try {
+      const res = await fetch(`${API}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('user', JSON.stringify(data.user));
+        showAlert('Welcome back, ' + data.user.username + '! Loading...', 'success');
+        setTimeout(() => { window.location.href = '/game'; }, 1000);
+      } else {
+        showAlert(data.message);
+        document.getElementById('loginBtn').innerHTML = 'ENTER THE DUNGEON';
+        document.getElementById('loginBtn').disabled = false;
+      }
+    } catch (err) {
+      showAlert('Cannot connect to server. Make sure the server is running.');
+      setLoading('loginBtn', false);
+      document.getElementById('loginBtn').innerHTML = 'ENTER THE DUNGEON';
+    }
+  }
+
+  async function handleRegister() {
+    const username = document.getElementById('regUsername').value.trim();
+    const email = document.getElementById('regEmail').value.trim();
+    const password = document.getElementById('regPassword').value;
+
+    if (!username || !email || !password) return showAlert('Please fill in all fields');
+    if (password.length < 6) return showAlert('Password must be at least 6 characters');
+
+    setLoading('registerBtn', true);
+    try {
+      const res = await fetch(`${API}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, email, password })
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('user', JSON.stringify(data.user));
+        showAlert('Account created! Welcome, ' + data.user.username + '!', 'success');
+        setTimeout(() => { window.location.href = '/game'; }, 1000);
+      } else {
+        showAlert(data.message);
+        document.getElementById('registerBtn').innerHTML = 'CREATE ACCOUNT';
+        document.getElementById('registerBtn').disabled = false;
+      }
+    } catch (err) {
+      showAlert('Cannot connect to server. Make sure the server is running.');
+      document.getElementById('registerBtn').innerHTML = 'CREATE ACCOUNT';
+      document.getElementById('registerBtn').disabled = false;
+    }
+  }
+
+  function showGuestModal() {
+    document.getElementById('guestModal').classList.add('show');
+    document.getElementById('guestName').focus();
+  }
+
+  function hideGuestModal() {
+    document.getElementById('guestModal').classList.remove('show');
+  }
+
+  function playAsGuest() {
+    const name = document.getElementById('guestName').value.trim() || 'Wanderer';
+    localStorage.removeItem('token');
+    localStorage.setItem('guestName', name);
+    localStorage.setItem('user', JSON.stringify({ username: name, isGuest: true }));
+    window.location.href = '/game';
+  }
+
+  // Enter key support
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      const loginActive = document.getElementById('loginForm').classList.contains('active');
+      if (loginActive) handleLogin(); else handleRegister();
+    }
+  });
+
+  // Redirect if already logged in
+  const token = localStorage.getItem('token');
+  if (token) {
+    fetch(`${API}/auth/me`, { headers: { Authorization: 'Bearer ' + token } })
+      .then(r => r.json())
+      .then(d => { if (d.success) window.location.href = '/game'; })
+      .catch(() => {});
+  }
+</script>
+</body>
+</html>

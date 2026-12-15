@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HangQuest – Leaderboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f; --surface: #13131f; --surface2: #1c1c2e; --surface3: #242438;
+      --border: rgba(255,200,80,0.12); --gold: #f5c842; --gold2: #e8a020;
+      --red: #e84040; --green: #40c080; --text: #e8e0d0; --muted: #9090a0;
+      --rank1: #f5c842; --rank2: #c0c0c0; --rank3: #cd7f32;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: 'Crimson Pro', serif; min-height: 100vh;
+    }
+
+    nav {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(10,10,15,0.95);
+      border-bottom: 1px solid var(--border);
+      padding: 0.8rem 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      backdrop-filter: blur(10px);
+    }
+
+    .nav-logo {
+      font-family: 'Cinzel Decorative', cursive; font-size: 1.3rem;
+      background: linear-gradient(135deg, var(--gold), var(--gold2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      text-decoration: none;
+    }
+
+    .nav-links { display: flex; gap: 0.5rem; align-items: center; }
+    .nav-link { padding: 0.4rem 0.9rem; border-radius: 6px; text-decoration: none; color: var(--muted); font-size: 0.9rem; transition: all 0.2s; }
+    .nav-link:hover { color: var(--gold); background: rgba(245,200,66,0.08); }
+    .btn-logout { padding: 0.35rem 0.8rem; background: transparent; border: 1px solid rgba(232,64,64,0.3); border-radius: 6px; color: var(--red); font-size: 0.85rem; cursor: pointer; transition: all 0.2s; font-family: 'Crimson Pro', serif; }
+    .btn-logout:hover { background: rgba(232,64,64,0.1); }
+
+    .page { max-width: 900px; margin: 0 auto; padding: 3rem 1.5rem; }
+
+    .page-header { text-align: center; margin-bottom: 3rem; }
+    .page-header h1 { font-family: 'Cinzel Decorative', cursive; font-size: clamp(1.8rem, 4vw, 2.8rem); background: linear-gradient(135deg, var(--gold), var(--gold2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 0.5rem; }
+    .page-header p { color: var(--muted); font-style: italic; }
+
+    /* Tab switcher */
+    .tab-row {
+      display: flex; gap: 0.5rem; margin-bottom: 2rem;
+      background: var(--surface2); border-radius: 12px; padding: 5px;
+    }
+
+    .lb-tab {
+      flex: 1; padding: 0.7rem; border: none; border-radius: 8px;
+      background: transparent; color: var(--muted);
+      font-family: 'Cinzel Decorative', cursive; font-size: 0.7rem;
+      cursor: pointer; transition: all 0.3s; letter-spacing: 0.05em;
+    }
+
+    .lb-tab.active {
+      background: var(--gold); color: #0a0a0f; font-weight: 700;
+      box-shadow: 0 2px 12px rgba(245,200,66,0.4);
+    }
+
+    /* Podium */
+    .podium { display: flex; align-items: flex-end; justify-content: center; gap: 1rem; margin-bottom: 3rem; }
+
+    .podium-spot {
+      flex: 1; max-width: 180px; text-align: center;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px 12px 0 0; padding: 1.5rem 1rem;
+      position: relative; transition: transform 0.3s;
+    }
+
+    .podium-spot:hover { transform: translateY(-4px); }
+
+    .podium-spot.rank-1 { border-color: rgba(245,200,66,0.4); box-shadow: 0 0 30px rgba(245,200,66,0.1); min-height: 180px; }
+    .podium-spot.rank-2 { min-height: 140px; }
+    .podium-spot.rank-3 { min-height: 110px; }
+
+    .podium-rank { font-family: 'Cinzel Decorative', cursive; font-size: 2rem; margin-bottom: 0.5rem; }
+    .rank-1 .podium-rank { color: var(--rank1); }
+    .rank-2 .podium-rank { color: var(--rank2); }
+    .rank-3 .podium-rank { color: var(--rank3); }
+
+    .podium-name { font-size: 1rem; font-weight: 600; margin-bottom: 0.3rem; }
+    .podium-score { font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; color: var(--gold); }
+    .podium-sub { font-size: 0.75rem; color: var(--muted); margin-top: 0.2rem; }
+
+    /* Table */
+    .lb-table {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden;
+    }
+
+    .lb-row {
+      display: grid;
+      grid-template-columns: 60px 1fr 100px 80px 80px 80px;
+      align-items: center;
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.2s;
+    }
+
+    .lb-row:last-child { border-bottom: none; }
+    .lb-row:hover:not(.lb-header) { background: rgba(245,200,66,0.03); }
+
+    .lb-header {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      background: var(--surface2);
+    }
+
+    .rank-cell { font-family: 'Cinzel Decorative', cursive; font-size: 0.9rem; }
+    .rank-1c { color: var(--rank1); }
+    .rank-2c { color: var(--rank2); }
+    .rank-3c { color: var(--rank3); }
+
+    .name-cell { font-size: 1.05rem; }
+    .name-cell .you { font-size: 0.7rem; color: var(--gold); margin-left: 0.4rem; vertical-align: middle; }
+
+    .score-cell {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem; color: var(--gold); font-weight: 700;
+    }
+
+    .stat-cell { font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: var(--muted); }
+    .win-rate { color: var(--green); }
+
+    /* Recent games */
+    .recent-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+
+    .recent-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.2rem;
+      transition: all 0.2s;
+    }
+
+    .recent-card:hover { border-color: rgba(245,200,66,0.2); transform: translateY(-2px); }
+
+    .recent-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.8rem; }
+    .recent-name { font-size: 1rem; font-weight: 600; }
+    .recent-score { font-family: 'JetBrains Mono', monospace; color: var(--gold); font-size: 0.95rem; }
+
+    .diff-badge {
+      font-size: 0.65rem; font-family: 'JetBrains Mono', monospace;
+      padding: 0.15rem 0.5rem; border-radius: 4px; text-transform: uppercase;
+    }
+
+    .diff-easy { background: rgba(64,192,128,0.15); color: #40c080; }
+    .diff-medium { background: rgba(232,192,64,0.15); color: #e8c040; }
+    .diff-hard { background: rgba(232,64,64,0.15); color: #e84040; }
+
+    .recent-word {
+      font-family: 'Cinzel Decorative', cursive; font-size: 0.9rem;
+      color: var(--text); margin-bottom: 0.4rem;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+
+    .recent-meta { font-size: 0.78rem; color: var(--muted); }
+
+    /* Loading */
+    .loading {
+      text-align: center; padding: 3rem;
+      color: var(--muted); font-style: italic;
+    }
+
+    .spinner {
+      display: inline-block; width: 24px; height: 24px;
+      border: 2px solid rgba(245,200,66,0.2); border-top-color: var(--gold);
+      border-radius: 50%; animation: spin 0.7s linear infinite;
+      margin-bottom: 1rem;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .no-data { text-align: center; padding: 3rem; color: var(--muted); }
+    .no-data .icon { font-size: 3rem; display: block; margin-bottom: 1rem; }
+
+    .refresh-btn {
+      margin: 0 auto; display: block;
+      padding: 0.6rem 1.5rem;
+      background: transparent; border: 1px solid var(--border);
+      border-radius: 8px; color: var(--muted); cursor: pointer;
+      font-family: 'Crimson Pro', serif; font-size: 1rem; transition: all 0.2s;
+      margin-top: 1rem;
+    }
+
+    .refresh-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-in { animation: fadeIn 0.4s ease both; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="/game" class="nav-logo">⚔ HangQuest</a>
+  <div class="nav-links">
+    <a href="/game" class="nav-link">⚔ Play Game</a>
+    <button class="btn-logout" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="page-header">
+    <h1>🏆 Hall of Fame</h1>
+    <p>The bravest word warriors in the dungeon</p>
+  </div>
+
+  <div class="tab-row">
+    <button class="lb-tab active" onclick="switchLB('global')">🌍 Global Rankings</button>
+    <button class="lb-tab" onclick="switchLB('recent')">⚡ Recent Wins</button>
+  </div>
+
+  <!-- Global -->
+  <div id="lbGlobal">
+    <div id="podiumSection" class="podium"></div>
+    <div class="lb-table">
+      <div class="lb-row lb-header">
+        <div>Rank</div>
+        <div>Player</div>
+        <div>Score</div>
+        <div>W/L</div>
+        <div>Win %</div>
+        <div>Streak</div>
+      </div>
+      <div id="lbBody">
+        <div class="loading">
+          <div class="spinner"></div><br>Loading champions...
+        </div>
+      </div>
+    </div>
+    <button class="refresh-btn" onclick="loadLeaderboard()">↻ Refresh</button>
+  </div>
+
+  <!-- Recent -->
+  <div id="lbRecent" style="display:none">
+    <div id="recentGrid" class="recent-grid">
+      <div class="loading">
+        <div class="spinner"></div><br>Loading recent victories...
+      </div>
+    </div>
+    <button class="refresh-btn" onclick="loadRecent()">↻ Refresh</button>
+  </div>
+</div>
+
+<script>
+  const API = 'http://localhost:5000/api';
+  const currentUser = JSON.parse(localStorage.getItem('user') || '{}');
+
+  function switchLB(tab) {
+    document.querySelectorAll('.lb-tab').forEach(t => t.classList.remove('active'));
+    event.target.classList.add('active');
+    document.getElementById('lbGlobal').style.display = tab === 'global' ? 'block' : 'none';
+    document.getElementById('lbRecent').style.display = tab === 'recent' ? 'block' : 'none';
+    if (tab === 'recent') loadRecent();
+  }
+
+  function rankColor(rank) {
+    if (rank === 1) return 'rank-1c';
+    if (rank === 2) return 'rank-2c';
+    if (rank === 3) return 'rank-3c';
+    return '';
+  }
+
+  function rankEmoji(rank) {
+    if (rank === 1) return '🥇';
+    if (rank === 2) return '🥈';
+    if (rank === 3) return '🥉';
+    return '#' + rank;
+  }
+
+  async function loadLeaderboard() {
+    document.getElementById('lbBody').innerHTML = '<div class="loading"><div class="spinner"></div><br>Loading...</div>';
+    document.getElementById('podiumSection').innerHTML = '';
+    try {
+      const res = await fetch(`${API}/leaderboard/global`);
+      const data = await res.json();
+      if (!data.success || !data.leaderboard.length) {
+        document.getElementById('lbBody').innerHTML = '<div class="no-data"><span class="icon">📜</span>No players yet. Be the first!</div>';
+        return;
+      }
+      renderPodium(data.leaderboard.slice(0, 3));
+      renderTable(data.leaderboard);
+    } catch (e) {
+      document.getElementById('lbBody').innerHTML = '<div class="no-data"><span class="icon">⚠️</span>Could not load leaderboard. Is the server running?</div>';
+    }
+  }
+
+  function renderPodium(top3) {
+    const section = document.getElementById('podiumSection');
+    const order = [1, 0, 2]; // Silver, Gold, Bronze layout
+    const rankLabels = ['🥇', '🥈', '🥉'];
+    const rankClasses = ['rank-1', 'rank-2', 'rank-3'];
+
+    const html = order.map(i => {
+      if (!top3[i]) return '';
+      const p = top3[i];
+      return `
+        <div class="podium-spot ${rankClasses[i]} animate-in">
+          <div class="podium-rank">${rankLabels[i]}</div>
+          <div class="podium-name">${p.username}</div>
+          <div class="podium-score">${p.totalScore.toLocaleString()} pts</div>
+          <div class="podium-sub">${p.winRate}% win rate</div>
+        </div>
+      `;
+    }).join('');
+    section.innerHTML = html;
+  }
+
+  function renderTable(players) {
+    const tbody = document.getElementById('lbBody');
+    if (!players.length) {
+      tbody.innerHTML = '<div class="no-data"><span class="icon">📜</span>No players yet.</div>';
+      return;
+    }
+
+    tbody.innerHTML = players.map((p, i) => {
+      const isYou = p.username === currentUser.username;
+      const rColor = rankColor(p.rank);
+      return `
+        <div class="lb-row animate-in" style="animation-delay: ${i * 0.04}s">
+          <div class="rank-cell ${rColor}">${rankEmoji(p.rank)}</div>
+          <div class="name-cell">
+            ${p.username}
+            ${isYou ? '<span class="you">YOU</span>' : ''}
+          </div>
+          <div class="score-cell">${p.totalScore.toLocaleString()}</div>
+          <div class="stat-cell">${p.wins}/${p.losses}</div>
+          <div class="stat-cell win-rate">${p.winRate}%</div>
+          <div class="stat-cell">🔥${p.bestStreak}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  async function loadRecent() {
+    document.getElementById('recentGrid').innerHTML = '<div class="loading"><div class="spinner"></div><br>Loading...</div>';
+    try {
+      const res = await fetch(`${API}/leaderboard/recent`);
+      const data = await res.json();
+      if (!data.success || !data.recent.length) {
+        document.getElementById('recentGrid').innerHTML = '<div class="no-data"><span class="icon">🎮</span>No wins recorded yet. Start playing!</div>';
+        return;
+      }
+      renderRecent(data.recent);
+    } catch (e) {
+      document.getElementById('recentGrid').innerHTML = '<div class="no-data"><span class="icon">⚠️</span>Could not load data.</div>';
+    }
+  }
+
+  function renderRecent(games) {
+    const grid = document.getElementById('recentGrid');
+    grid.innerHTML = games.map((g, i) => {
+      const date = new Date(g.playedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+      const timeStr = g.timeTaken ? `${g.timeTaken}s` : '-';
+      return `
+        <div class="recent-card animate-in" style="animation-delay: ${i * 0.05}s">
+          <div class="recent-top">
+            <span class="recent-name">${g.username}${g.isGuest ? ' 👤' : ''}</span>
+            <span class="recent-score">+${g.score} pts</span>
+          </div>
+          <div class="recent-word">🔤 ${g.word}</div>
+          <div style="display:flex; gap: 0.5rem; align-items: center; margin-bottom: 0.4rem;">
+            <span class="diff-badge diff-${g.difficulty}">${g.difficulty}</span>
+            <span style="font-size:0.8rem;color:var(--muted)">${g.category}</span>
+          </div>
+          <div class="recent-meta">⏱ ${timeStr} · ❌ ${g.wrongGuesses} wrong · 📅 ${date}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function logout() {
+    localStorage.clear();
+    window.location.href = '/';
+  }
+
+  // Init
+  loadLeaderboard();
+</script>
+</body>
+</html>
